@@ -4,6 +4,8 @@
 #include "Items/RPGItem.h"
 #include "AbilitySystemGlobals.h"
 #include "Abilities/RPGGameplayAbility.h"
+#include "Components/InputComponent.h"
+#include "InputCoreTypes.h"
 
 ARPGCharacterBase::ARPGCharacterBase()
 {
@@ -23,16 +25,42 @@ UAbilitySystemComponent* ARPGCharacterBase::GetAbilitySystemComponent() const
 	return AbilitySystemComponent;
 }
 
+void ARPGCharacterBase::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
+{
+	Super::SetupPlayerInputComponent(PlayerInputComponent);
+
+	// This only runs on the locally controlled player pawn, so enemies are unaffected.
+	// Legacy key binding coexists with the project's Enhanced Input setup.
+	if (PlayerInputComponent)
+	{
+		PlayerInputComponent->BindKey(EKeys::F, IE_Pressed, this, &ARPGCharacterBase::HandleFirePressed);
+	}
+}
+
+void ARPGCharacterBase::HandleFirePressed()
+{
+	if (AbilitySystemComponent && TestFireAbility)
+	{
+		AbilitySystemComponent->TryActivateAbilityByClass(TestFireAbility);
+	}
+}
+
 void ARPGCharacterBase::AddStartupGameplayAbilities()
 {
 	check(AbilitySystemComponent);
 	
 	if (GetLocalRole() == ROLE_Authority && !bAbilitiesInitialized)
 	{
-		// Grant abilities, but only on the server	
+		// Grant abilities, but only on the server
 		for (TSubclassOf<URPGGameplayAbility>& StartupAbility : GameplayAbilities)
 		{
 			AbilitySystemComponent->GiveAbility(FGameplayAbilitySpec(StartupAbility, GetCharacterLevel(), INDEX_NONE, this));
+		}
+
+		// Grant the dev/test fire ability so it can be activated from the Fire key
+		if (TestFireAbility)
+		{
+			AbilitySystemComponent->GiveAbility(FGameplayAbilitySpec(TestFireAbility, GetCharacterLevel(), INDEX_NONE, this));
 		}
 
 		// Now apply passives

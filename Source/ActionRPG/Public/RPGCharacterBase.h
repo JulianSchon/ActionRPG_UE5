@@ -28,6 +28,7 @@ public:
 	virtual void UnPossessed() override;
 	virtual void OnRep_Controller() override;
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 
 	// Implement IAbilitySystemInterface
 	UAbilitySystemComponent* GetAbilitySystemComponent() const override;
@@ -96,6 +97,10 @@ protected:
 	/** Abilities to grant to this character on creation. These will be activated by tag or event and are not bound to specific inputs */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Abilities)
 	TArray<TSubclassOf<URPGGameplayAbility>> GameplayAbilities;
+
+	/** Dev/test ability activated when the local player presses the Fire key (F). Set this to a ranged ability (e.g. GA_Blaster) on the player Blueprint. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Abilities)
+	TSubclassOf<URPGGameplayAbility> TestFireAbility;
 
 	/** Map of item slot to gameplay ability class, these are bound before any abilities added by the inventory */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Abilities)
@@ -175,6 +180,9 @@ protected:
 
 	/** Apply the startup gameplay abilities and effects */
 	void AddStartupGameplayAbilities();
+
+	/** Bound to the Fire key for the local player; activates TestFireAbility if one is set */
+	void HandleFirePressed();
 
 	/** Attempts to remove any startup gameplay abilities */
 	void RemoveStartupGameplayAbilities();
