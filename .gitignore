@@ -72,3 +72,16 @@ Plugins/*/Intermediate/*
 
 # Cache files for the editor to use
 DerivedDataCache/*
+
+# Large third-party asset packs (~9 GB, re-downloadable from Fab) — kept out of git to
+# keep the repo lean and pushable. Local copies remain in Content/.
+/Content/Fab/
+/Content/ParagonLtBelica/
+/Content/ParagonMurdock/
+/Content/ParagonWraith/
+/Content/SciFiWarrior/
+/Content/Sci_Fi_Character_08/
+/Content/SciFi_Avatars/
+/Content/SciFi_Props/
+/Content/SFSHelmet/
+/Content/Clinic/
